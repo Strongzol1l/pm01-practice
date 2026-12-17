@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environments
+venv/
+env/
+ENV/
+
+# Distribution / packaging
+*.egg
+eggs/
+dist/
+build/
+*.egg-info/
+
+# PyInstaller
+*.manifest
+*.spec
+
+# IDLE
+*.pyw
+
+# IPython
+profile_default/
+
+# Node.js
+node_modules/
+npm-debug.log/
+
+# OS
+.DS_Store
+Linux/Uns/
+Windows/
+
+# SQLite
+*.db
+*.sqlite
+
+# Jupyter Notebook
+.ipynb_checkpoints/

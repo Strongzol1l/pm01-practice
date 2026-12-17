@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+*.sqlite
+*.log
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Generated files
+backups/
+exports/
+notes_export.txt
+
+# Local source documents and temporary extraction artifacts
+*_text.txt
+extract_content.py
+collect_diagnostics.py
+generate_report*.py
+verify_practice9.py
