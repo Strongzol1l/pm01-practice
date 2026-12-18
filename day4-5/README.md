@@ -4,4 +4,4 @@
 
 Исходный код находится в `src/network/api_client.py`.
 
-Документация и тесты: `../docs/day4-5/` и `../tests/test_day5_api.py`.
+Документация находится в этой папке; тесты — в `../tests/test_day5_api.py`.

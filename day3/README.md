@@ -6,4 +6,4 @@
 - `src/database.py` — SQLite Repository;
 - `src/cli.py` — интерфейс модуля.
 
-Документация: `../docs/day3/`.
+Документация находится в этой папке.

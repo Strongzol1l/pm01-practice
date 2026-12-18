@@ -21,8 +21,8 @@
 
 - исходник сохранён в `assets/day12/VIRUS20.ASM`;
 - читаемая копия сохранена в `assets/day12/VIRUS20_readable.txt`;
-- описание процедуры находится в `docs/day12/asm_analysis.md`;
-- SHA-256-хеш указан в `docs/day12/source_materials.md`.
+- описание процедуры находится в `asm_analysis.md`;
+- SHA-256-хеш указан в `source_materials.md`.
 
 ## 2. Анализ документа Word
 

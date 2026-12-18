@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "day5" / "src"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "day4-5" / "src"))
 
 from network.api_client import MockAPIClient, get_api_client
 
