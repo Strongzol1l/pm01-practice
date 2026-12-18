@@ -2,8 +2,6 @@
 """Модуль работы с базой данных SQLite для Notes App."""
 
 import sqlite3
-import os
-from datetime import datetime
 
 
 class NotesDatabase:
@@ -24,10 +22,17 @@ class NotesDatabase:
                 title TEXT NOT NULL,
                 content TEXT,
                 tags TEXT DEFAULT '',
+                priority TEXT DEFAULT 'medium',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
         self.conn.commit()
+
+        # Безопасная миграция старой базы, если она уже существовала.
+        columns = {row[1] for row in cursor.execute("PRAGMA table_info(notes)")}
+        if "priority" not in columns:
+            cursor.execute("ALTER TABLE notes ADD COLUMN priority TEXT DEFAULT 'medium'")
+            self.conn.commit()
 
     def create_note(self, title, content="", tags=""):
         """Создать новую заметку.
@@ -56,7 +61,7 @@ class NotesDatabase:
         """
         cursor = self.conn.cursor()
         cursor.execute(
-            "SELECT id, title, content, tags, created_at FROM notes ORDER BY created_at DESC"
+            "SELECT id, title, content, tags, priority, created_at FROM notes ORDER BY created_at DESC"
         )
         rows = cursor.fetchall()
         return [
@@ -65,7 +70,8 @@ class NotesDatabase:
                 "title": row[1],
                 "content": row[2],
                 "tags": row[3],
-                "created": row[4],
+                "priority": row[4],
+                "created": row[5],
             }
             for row in rows
         ]
@@ -81,7 +87,7 @@ class NotesDatabase:
         """
         cursor = self.conn.cursor()
         cursor.execute(
-            """SELECT id, title, content, tags, created_at 
+            """SELECT id, title, content, tags, priority, created_at 
                FROM notes 
                WHERE title LIKE ? OR content LIKE ?""",
             (f"%{keyword}%", f"%{keyword}%")
@@ -93,7 +99,8 @@ class NotesDatabase:
                 "title": row[1],
                 "content": row[2],
                 "tags": row[3],
-                "created": row[4],
+                "priority": row[4],
+                "created": row[5],
             }
             for row in rows
         ]
@@ -115,6 +122,43 @@ class NotesDatabase:
         self.conn.commit()
         return True
 
+    def update_note(self, note_id, title=None, content=None, tags=None, priority=None):
+        """Изменить указанные поля заметки."""
+        current = self.get_note(note_id)
+        if current is None:
+            return False
+        values = {
+            "title": current["title"] if title is None else title,
+            "content": current["content"] if content is None else content,
+            "tags": current["tags"] if tags is None else tags,
+            "priority": current["priority"] if priority is None else priority,
+        }
+        self.conn.execute(
+            "UPDATE notes SET title = ?, content = ?, tags = ?, priority = ? WHERE id = ?",
+            (values["title"], values["content"], values["tags"], values["priority"], note_id),
+        )
+        self.conn.commit()
+        return True
+
+    def get_note(self, note_id):
+        """Получить одну заметку по идентификатору."""
+        cursor = self.conn.execute(
+            "SELECT id, title, content, tags, priority, created_at FROM notes WHERE id = ?",
+            (note_id,),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            return None
+        return {"id": row[0], "title": row[1], "content": row[2], "tags": row[3], "priority": row[4], "created": row[5]}
+
+    def filter_by_tag(self, tag):
+        """Найти заметки, содержащие тег."""
+        return [note for note in self.get_all_notes() if tag.lower() in [item.strip().lower() for item in note["tags"].split(",") if item.strip()]]
+
+    def filter_by_priority(self, priority):
+        """Найти заметки по приоритету."""
+        return [note for note in self.get_all_notes() if note["priority"] == priority]
+
     def close(self):
         """Закрыть соединение с базой данных."""
         if self.conn:
@@ -130,5 +174,6 @@ class NotesDatabase:
                 file.write(f"Заголовок: {note['title']}\n")
                 file.write(f"Содержимое: {note['content']}\n")
                 file.write(f"Теги: {note['tags']}\n")
+                file.write(f"Приоритет: {note['priority']}\n")
                 file.write(f"Создано: {note['created']}\n")
                 file.write("-" * 40 + "\n")

@@ -2,6 +2,7 @@
 """Командная строка интерфейса для Notes App."""
 
 from src.database import NotesDatabase
+from datetime import datetime
 
 
 class CLI:
@@ -33,10 +34,10 @@ class CLI:
             if not notes:
                 print("Список заметок пуст.")
             else:
-                print(f"\n{'ID':<5} | {'Дата':<15} | {'Заголовок':<30}")
-                print("-" * 50)
+                print(f"\n{'ID':<5} | {'Дата':<15} | {'Приор.':<8} | {'Заголовок':<30} | Теги")
+                print("-" * 80)
                 for note in notes:
-                    print(f"{note['id']:<5} | {note['created']:<15} | {note['title']:<30}")
+                    print(f"{note['id']:<5} | {note['created']:<15} | {note['priority']:<8} | {note['title']:<30} | {note['tags']}")
 
         elif cmd == "search" and len(parts) >= 2:
             keyword = " ".join(parts[1:])
@@ -50,12 +51,50 @@ class CLI:
 
         elif cmd == "tag" and len(parts) >= 2:
             tag_name = parts[1]
-            notes = self.db.get_all_notes()
-            if notes:
-                last_note = notes[0]  # Последняя добавленная
-                print(f"ℹ Тег '{tag_name}' отмечен для заметки: {last_note['title']}")
+            if len(parts) < 3:
+                print("Использование: tag <id> <тег>")
             else:
-                print("⚠ Сначала создайте заметку командой `add`")
+                try:
+                    note_id = int(parts[1])
+                    note = self.db.get_note(note_id)
+                    if note is None:
+                        print(f"✗ Заметка {note_id} не найдена.")
+                    else:
+                        tags = [x.strip() for x in note["tags"].split(",") if x.strip()]
+                        if parts[2] not in tags:
+                            tags.append(parts[2])
+                        self.db.update_note(note_id, tags=", ".join(tags))
+                        print(f"✓ Тег добавлен к заметке {note_id}.")
+                except ValueError:
+                    print("Использование: tag <id> <тег>")
+
+        elif cmd == "edit" and len(parts) >= 3:
+            try:
+                note_id = int(parts[1])
+                title = parts[2]
+                content = " ".join(parts[3:])
+                if self.db.update_note(note_id, title=title, content=content):
+                    print(f"✓ Заметка {note_id} изменена.")
+                else:
+                    print(f"✗ Заметка {note_id} не найдена.")
+            except ValueError:
+                print("Использование: edit <id> <заголовок> <содержимое>")
+
+        elif cmd == "filter" and len(parts) >= 3:
+            kind, value = parts[1].lower(), parts[2]
+            notes = self.db.filter_by_tag(value) if kind == "tag" else self.db.filter_by_priority(value)
+            for note in notes:
+                print(f"ID {note['id']}: {note['title']} [{note['priority']}] {note['tags']}")
+
+        elif cmd == "priority" and len(parts) >= 3:
+            try:
+                note_id = int(parts[1])
+                if self.db.update_note(note_id, priority=parts[2].lower()):
+                    print(f"✓ Приоритет заметки {note_id} изменён.")
+                else:
+                    print(f"✗ Заметка {note_id} не найдена.")
+            except ValueError:
+                print("Использование: priority <id> <low|medium|high>")
 
         elif cmd == "delete" and len(parts) >= 2:
             try:
@@ -85,4 +124,4 @@ class CLI:
             print(f"✓ Список заметок экспортирован в {export_path}")
 
         else:
-            print("Неизвестная команда. Доступные: add, list, search, tag, delete, exit, export")
+            print("Неизвестная команда. Доступные: add, list, search, edit, tag, filter, priority, delete, export, exit")

@@ -16,7 +16,10 @@ def display_welcome():
     print("  add <заголовок> <содержимое> — создать заметку")
     print("  list — показать все заметки")
     print("  search <слово> — найти заметки")
-    print("  tag <тег> — добавить тег")
+    print("  edit <id> <заголовок> <содержимое> — изменить заметку")
+    print("  tag <id> <тег> — добавить тег")
+    print("  filter tag <тег> — фильтровать по тегу")
+    print("  priority <id> <low|medium|high> — установить приоритет")
     print("  delete <id> — удалить заметку")
     print("  export — экспортировать в TXT")
     print("  exit — выйти из приложения")
@@ -75,15 +78,45 @@ def main():
                         print(f"  ID {note['id']}: {note['title']} ({note['created']})")
 
             elif command.startswith("tag "):
-                tag_name = command[4:]
-                # Получаем последнюю заметку
-                notes = db.get_all_notes()
-                if notes:
-                    last_note = notes[-1]
-                    # Простая реализация: добавляем тег в заметку
-                    print(f"Тег '{tag_name}' добавлен к заметке: {last_note['title']}")
+                parts = command.split(maxsplit=2)
+                if len(parts) == 3:
+                    try:
+                        note_id = int(parts[1])
+                        note = db.get_note(note_id)
+                        if note is None:
+                            print(f"✗ Заметка {note_id} не найдена.")
+                        else:
+                            tags = [x.strip() for x in note["tags"].split(",") if x.strip()]
+                            if parts[2] not in tags:
+                                tags.append(parts[2])
+                            db.update_note(note_id, tags=", ".join(tags))
+                            print(f"✓ Тег добавлен к заметке {note_id}.")
+                    except ValueError:
+                        print("Использование: tag <id> <тег>")
                 else:
-                    print("Сначала создайте заметку командой `add`")
+                    print("Использование: tag <id> <тег>")
+
+            elif command.startswith("edit "):
+                parts = command.split(maxsplit=3)
+                if len(parts) == 4:
+                    try:
+                        if db.update_note(int(parts[1]), title=parts[2], content=parts[3]):
+                            print("✓ Заметка изменена.")
+                        else:
+                            print("✗ Заметка не найдена.")
+                    except ValueError:
+                        print("Использование: edit <id> <заголовок> <содержимое>")
+
+            elif command.startswith("priority "):
+                parts = command.split()
+                if len(parts) == 3:
+                    try:
+                        if db.update_note(int(parts[1]), priority=parts[2].lower()):
+                            print("✓ Приоритет изменён.")
+                        else:
+                            print("✗ Заметка не найдена.")
+                    except ValueError:
+                        print("Использование: priority <id> <low|medium|high>")
 
             elif command.startswith("delete "):
                 try:
