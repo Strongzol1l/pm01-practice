@@ -155,13 +155,11 @@ notes-app/
 │   ├─ database.py
 │   ├─ cli.py
 │   └─ models.py
-├─ docs/
-│   ├─ day1/
-│   │   ├─ TZ_v1.md
-│   │   ├─ user_stories.md
-│   │   ├─ WBS_и_план.xlsx
-│   │   └─ risks.md
-│   └─ day2/ (будет создан на день 2)
+├─ day1/
+│   ├─ TZ_v1.md
+│   ├─ user_stories.md
+│   ├─ WBS_и_план.xlsx
+│   └─ risks.md
 ├─ tests/
 │   └─ test_notes.py
 └─ requirements.txt
@@ -194,10 +192,10 @@ git commit -m "feat(core): инициализация проекта Notes App �
 # Постановка тега дня 1
 git tag day1
 
-# Связь с удалённым репозиторием (после создания на GitHub)
-git remote add origin https://github.com/username/notes-app.git
-git branch -M main
-git push -u origin main
+# Связь с удалённым репозиторием проекта
+git remote add origin https://github.com/Strongzol1l/pm01-practice.git
+git branch -M master
+git push -u origin master
 git push origin day1
 ```
 
@@ -205,20 +203,20 @@ git push origin day1
 
 ## 7. Артефакты для сдачи дня 1
 
-### 7.1. `docs/day1/TZ_v1.md`
+### 7.1. `day1/TZ_v1.md`
 *(см. раздел 1 — полный текст ТЗ)*
 
-### 7.2. `docs/day1/user_stories.md`
+### 7.2. `day1/user_stories.md`
 *(см. раздел 2 — список user stories)*
 
-### 7.3. `docs/day1/WBS_и_план.xlsx`
+### 7.3. `day1/WBS_и_план.xlsx`
 *(Экспортированная схема WBS и таблица планирования на 7 дней)*
 
-### 7.4. `docs/day1/risks.md`
+### 7.4. `day1/risks.md`
 *(см. раздел 5 — матрица рисков)*
 
 ### 7.5. Ссылка на Git-репозиторий
-`https://github.com/username/notes-app` (репозиторий будет создан и заполнен содержимым)
+`https://github.com/Strongzol1l/pm01-practice`
 
 ### 7.6. Заполненный дневник за день
 *(Логи действий, проблемы, решения, сделанные коммиты)*
